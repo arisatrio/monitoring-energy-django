@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Actual Weather Data</h2>
+<div class="mb-3">
+    <a href="{% url 'actual_weather_create' %}" class="btn btn-primary">Add New</a>
+    <a href="{% url 'import_excel' %}" class="btn btn-success">Import Excel</a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>Location</th>
+            <th>Temperature (°C)</th>
+            <th>Humidity (%)</th>
+            <th>Pressure (hPa)</th>
+            <th>Wind Speed (m/s)</th>
+            <th>Prediction</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for weather in weathers %}
+        <tr>
+            <td>{{ weather.timestamp }}</td>
+            <td>{{ weather.location_name }}</td>
+            <td>{{ weather.temperature }}</td>
+            <td>{{ weather.humidity }}</td>
+            <td>{{ weather.pressure }}</td>
+            <td>{{ weather.wind_speed }}</td>
+            <td>{{ weather.is_prediction|yesno:"Yes,No" }}</td>
+            <td>
+                <a href="{% url 'actual_weather_update' weather.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'actual_weather_delete' weather.pk %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

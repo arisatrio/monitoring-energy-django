@@ -1,0 +1,84 @@
+<!-- Clustered Column Chart for Produced and Consumed Energy (Last 7 Days) using amCharts v5 -->
+<div class="card mb-4">
+  <div class="d-flex align-items-center gap-2 px-3 pt-3">
+    <i class="mdi mdi-chart-bar" style="font-size:1.4rem;color:#e67e22;"></i>
+    <span class="fw-bold" style="font-size:1.1rem;">Produced vs Consumed Energy (Last 7 Days)</span>
+  </div>
+  <div style="height:3px;width:40px;background:#e67e22;margin-left:1.5rem;margin-bottom:1rem;border-radius:2px;"></div>
+  <div class="card-body">
+    <div id="barProducedConsumed7days" style="width:100%;height:400px;"></div>
+  </div>
+</div>
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script>
+am5.ready(function() {
+  var root = am5.Root.new("barProducedConsumed7days");
+  root.setThemes([am5themes_Animated.new(root)]);
+  var chart = root.container.children.push(am5xy.XYChart.new(root, {
+    panX: false,
+    panY: false,
+    wheelX: "none",
+    wheelY: "none"
+  }));
+  // Generate demo data for 7 days
+  var today = new Date();
+  var days = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(today);
+    d.setDate(today.getDate() - i);
+    days.push(d.toLocaleDateString());
+  }
+  var data = days.map(function(day, i) {
+    return {
+      day: day,
+      produced: Math.round(Math.random() * 30 + 70),
+      consumed: Math.round(Math.random() * 30 + 60)
+    };
+  });
+  var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(root, {
+    categoryField: "day",
+    renderer: am5xy.AxisRendererX.new(root, { minGridDistance: 30 })
+  }));
+  xAxis.data.setAll(data);
+  var yAxis = chart.yAxes.push(am5xy.ValueAxis.new(root, {
+    renderer: am5xy.AxisRendererY.new(root, {})
+  }));
+  yAxis.children.unshift(am5.Label.new(root, {
+    text: "kWh",
+    rotation: -90,
+    y: am5.p50,
+    centerX: am5.p50,
+    centerY: am5.p50,
+    fontWeight: "500"
+  }));
+  function makeSeries(name, field, color) {
+    var series = chart.series.push(am5xy.ColumnSeries.new(root, {
+      name: name,
+      xAxis: xAxis,
+      yAxis: yAxis,
+      valueYField: field,
+      categoryXField: "day",
+      clustered: true
+    }));
+    series.columns.template.setAll({
+      width: am5.percent(80),
+      fill: am5.color(color),
+      stroke: am5.color(color)
+    });
+    // Set tooltip on columns (amCharts v5 way)
+    series.columns.template.set("tooltipText", name + " {categoryX}: {valueY} kWh");
+    series.data.setAll(data);
+    return series;
+  }
+  makeSeries("Produced", "produced", 0x2980b9);
+  makeSeries("Consumed", "consumed", 0xe67e22);
+  var legend = chart.children.push(am5.Legend.new(root, {
+    centerX: am5.p50,
+    x: am5.p50
+  }));
+  legend.data.setAll(chart.series.values);
+  chart.appear(1000, 100);
+});
+</script>

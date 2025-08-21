@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container">
+    <h2>Import Weather Data from Excel</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Upload Excel File</h5>
+            <p class="card-text">Upload an Excel file with weather data. The file should contain the following columns:</p>
+            
+            <div class="alert alert-info">
+                <strong>Required Excel Columns:</strong>
+                <ul class="mb-0">
+                    <li>Timestamp</li>
+                    <li>Location Name</li>
+                    <li>Latitude</li>
+                    <li>Longitude</li>
+                    <li>Is Prediction (TRUE/FALSE)</li>
+                    <li>Temperature (°C)</li>
+                    <li>Humidity (%)</li>
+                    <li>Pressure (hPa)</li>
+                    <li>Weather Description</li>
+                    <li>Wind Speed (m/s)</li>
+                    <li>Created At (optional)</li>
+                </ul>
+            </div>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="excel_file" class="form-label">Choose Excel File</label>
+                    <input class="form-control" type="file" id="excel_file" name="excel_file" accept=".xlsx,.xls" required>
+                </div>
+                <button type="submit" class="btn btn-success">
+                    <i class="mdi mdi-upload"></i> Import Data
+                </button>
+                <a href="{% url 'actual_weather_list' %}" class="btn btn-secondary">
+                    <i class="mdi mdi-arrow-left"></i> Back to List
+                </a>
+            </form>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <h5>Sample Excel Format</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Location Name</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>Is Prediction (TRUE/FALSE)</th>
+                        <th>Temperature (°C)</th>
+                        <th>Humidity (%)</th>
+                        <th>Pressure (hPa)</th>
+                        <th>Weather Description</th>
+                        <th>Wind Speed (m/s)</th>
+                        <th>Created At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2025-01-01 12:00:00</td>
+                        <td>Jakarta</td>
+                        <td>-6.2088</td>
+                        <td>106.8456</td>
+                        <td>FALSE</td>
+                        <td>32.5</td>
+                        <td>78</td>
+                        <td>1013.25</td>
+                        <td>Partly Cloudy</td>
+                        <td>5.2</td>
+                        <td>2025-01-01 10:00:00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

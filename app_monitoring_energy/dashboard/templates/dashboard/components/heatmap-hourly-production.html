@@ -1,0 +1,100 @@
+<!-- Hourly Energy Production Heat Map using amCharts v5 -->
+<div class="card mb-4">
+  <div class="d-flex align-items-center gap-2 px-3 pt-3">
+    <i class="mdi mdi-fire" style="font-size:1.4rem;color:#e67e22;"></i>
+    <span class="fw-bold" style="font-size:1.1rem;">Hourly Energy Production Heat Map</span>
+  </div>
+  <div style="height:3px;width:40px;background:#e67e22;margin-left:1.5rem;margin-bottom:1rem;border-radius:2px;"></div>
+  <div class="card-body">
+    <div id="heatmapdiv" style="width:100%;height:400px;"></div>
+  </div>
+</div>
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/colorsets/Ordered.js"></script>
+<script>
+am5.ready(function() {
+  var root = am5.Root.new("heatmapdiv");
+  root.setThemes([am5themes_Animated.new(root)]);
+  var chart = root.container.children.push(am5xy.XYChart.new(root, {
+    layout: root.verticalLayout
+  }));
+  // Generate demo data: 7 days x 24 hours
+  var days = [];
+  var today = new Date();
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(today);
+    d.setDate(today.getDate() - i);
+    // Format as 'MMM D' (e.g., Aug 19)
+    days.push(d.toLocaleString('en-US', { month: 'short', day: 'numeric' }));
+  }
+  var hours = Array.from({length: 24}, (_, i) => i + ':00');
+  var data = [];
+  for (var y = 0; y < days.length; y++) {
+    for (var x = 0; x < hours.length; x++) {
+      data.push({
+        day: days[y],
+        hour: hours[x],
+        value: Math.round(Math.random() * 5 + 2 + 5 * Math.sin((x-6)/6)) // Simulate solar pattern
+      });
+    }
+  }
+  var xAxis = chart.xAxes.push(am5xy.CategoryAxis.new(root, {
+    categoryField: "hour",
+    renderer: am5xy.AxisRendererX.new(root, { minGridDistance: 20 })
+  }));
+  xAxis.data.setAll(hours.map(h => ({ hour: h })));
+  var yAxis = chart.yAxes.push(am5xy.CategoryAxis.new(root, {
+    categoryField: "day",
+    renderer: am5xy.AxisRendererY.new(root, {})
+  }));
+  yAxis.data.setAll(days.map(d => ({ day: d })));
+  var series = chart.series.push(am5xy.ColumnSeries.new(root, {
+    xAxis: xAxis,
+    yAxis: yAxis,
+    valueXField: "hour",
+    valueYField: "day",
+    valueField: "value",
+    categoryXField: "hour",
+    categoryYField: "day",
+    sequencedInterpolation: true,
+    tooltip: am5.Tooltip.new(root, {
+      labelText: "{day} {hour}: {value} kWh"
+    })
+  }));
+  // Fix tooltip for amCharts v5 column series
+  series.columns.template.set("tooltipText", "{day} {hour}: {value} kWh");
+  series.columns.template.setAll({
+    strokeOpacity: 0,
+    width: am5.percent(100),
+    height: am5.percent(100)
+  });
+  series.data.setAll(data);
+  // Find min and max value in data
+  var minValue = Math.min(...data.map(d => d.value));
+  var maxValue = Math.max(...data.map(d => d.value));
+  // Color heat rules (blue grading, dynamic min/max)
+  series.set("heatRules", [{
+    target: series.columns.template,
+    dataField: "value",
+    min: am5.color(0xe3f2fd), // light blue
+    max: am5.color(0x1565c0), // deep blue
+    key: "fill",
+    minValue: minValue,
+    maxValue: maxValue
+  }]);
+  // Add legend
+  var legend = chart.children.push(am5.Legend.new(root, {
+    centerX: am5.p50,
+    x: am5.p50,
+    width: am5.percent(80),
+    marginTop: 10
+  }));
+  legend.data.setAll([
+    { name: "Low", fill: am5.color(0xe3f2fd) },
+    { name: "High", fill: am5.color(0x1565c0) }
+  ]);
+  chart.appear(1000, 100);
+});
+</script>

@@ -1,0 +1,66 @@
+<!-- Weather Map Chart using amCharts v5 -->
+<div class="card mb-4">
+  <div class="d-flex align-items-center gap-2 px-3 pt-3">
+    <i class="mdi mdi-map" style="font-size:1.4rem;color:#3498db;"></i>
+    <span class="fw-bold" style="font-size:1.1rem;">Weather Map</span>
+  </div>
+  <div style="height:3px;width:40px;background:#3498db;margin-left:1.5rem;margin-bottom:1rem;border-radius:2px;"></div>
+  <div class="card-body">
+    <div id="weatherMapChart" style="width:100%;height:400px;"></div>
+  </div>
+</div>
+<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/geodata/worldLow.js"></script>
+<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+<script>
+am5.ready(function() {
+  var root = am5.Root.new("weatherMapChart");
+  root.setThemes([am5themes_Animated.new(root)]);
+  var chart = root.container.children.push(am5map.MapChart.new(root, {
+    panX: "rotateX",
+    panY: "rotateY",
+    projection: am5map.geoMercator(),
+    homeGeoPoint: { longitude: 107.1478501, latitude: -6.3484839 },
+    homeZoomLevel: 6,
+    layout: root.verticalLayout
+  }));
+  var polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(root, {
+    geoJSON: am5geodata_worldLow
+  }));
+  polygonSeries.mapPolygons.template.setAll({
+    tooltipText: "{name}",
+    interactive: true,
+    fill: am5.color(0xe0e7ef)
+  });
+  polygonSeries.mapPolygons.template.states.create("hover", {
+    fill: am5.color(0x3498db)
+  });
+  // Weather points (example data, using emoji for icons)
+  var weatherSeries = chart.series.push(am5map.MapPointSeries.new(root, {}));
+  var weatherData = [
+    { title: "ASTRAtech", latitude: -6.3484839, longitude: 107.1478501, icon: "☀️", color: 0xf7b731, temp: "32°C", desc: "Sunny" }
+  ];
+  weatherSeries.bullets.push(function(root, series, dataItem) {
+    var container = am5.Container.new(root, {});
+    var icon = am5.Label.new(root, {
+      text: dataItem.dataContext.icon,
+      fontSize: 28,
+      fill: am5.color(dataItem.dataContext.color),
+      centerX: am5.p50,
+      centerY: am5.p50
+    });
+    var label = am5.Label.new(root, {
+      text: dataItem.dataContext.title + "\n" + dataItem.dataContext.temp + "\n" + dataItem.dataContext.desc,
+      fontSize: 13,
+      centerX: am5.p50,
+      centerY: am5.p100,
+      dy: 20
+    });
+    container.children.push(icon);
+    container.children.push(label);
+    return am5.Bullet.new(root, { sprite: container });
+  });
+  weatherSeries.data.setAll(weatherData);
+});
+</script>

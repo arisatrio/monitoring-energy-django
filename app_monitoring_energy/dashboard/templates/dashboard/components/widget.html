@@ -1,0 +1,30 @@
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex align-items-center">
+            <div class="avatar-xs me-3">
+                <span class="avatar-title rounded-circle bg-primary bg-soft text-primary font-size-18">
+                    <i class="{{ icon }}"></i>
+                </span>
+            </div>
+            <h5 class="font-size-14 mb-0" data-bs-toggle="tooltip" title="{{ remark }}">{{ title }}</h5>
+        </div>
+        <div class="text-muted mt-3 text-center">
+            <div class="fw-bold" style="font-size:2rem;line-height:1.1;">
+                {% if title == 'Cost Saving' %}
+                    {{ cost_saving_display }}
+                {% else %}
+                    {{ value }}
+                {% endif %}
+            </div>
+            <div class="mt-1">
+                {% if percent|add:"0" > 0 %}
+                    <i class="ms-1 mdi mdi-chevron-up text-success"></i>
+                    <span class="badge badge-soft-success font-size-12"> +{{ percent }}% </span>
+                {% else %}
+                    <i class="ms-1 mdi mdi-chevron-down text-danger"></i>
+                    <span class="badge badge-soft-danger font-size-12">{{ percent }}% </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
