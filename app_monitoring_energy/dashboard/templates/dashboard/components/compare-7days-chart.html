@@ -6,7 +6,7 @@
   </div>
   <div style="height:3px;width:40px;background:#8e44ad;margin-left:1.5rem;margin-bottom:1rem;border-radius:2px;"></div>
   <div class="card-body">
-    <div id="compare7dayschart" style="width:100%;height:380px;"></div>
+    <div id="compare7dayschart" style="width:100%;height:465px;"></div>
   </div>
 </div>
 <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
@@ -64,7 +64,7 @@ am5.ready(function() {
     tooltip: am5.Tooltip.new(root, { labelText: "{valueY}" }), strokeDasharray: [6, 4]
   }));
   predictedSeries.fills.template.setAll({ fillOpacity: 0.2, visible: true, fill: am5.color(0xe67e22) });
-  predictedSeries.strokes.template.setAll({ stroke: am5.color(0xe67e22) });
+  predictedSeries.strokes.template.setAll({ stroke: am5.color(0xe67e22), strokeDasharray: [6, 4] });
   predictedSeries.data.setAll(predictedData);
 
   var legend = chart.children.push(am5.Legend.new(root, { centerX: am5.p50, x: am5.p50 }));
