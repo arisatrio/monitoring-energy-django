@@ -82,6 +82,7 @@
     </div>
     <div class="row">
         <div class="col-8">
+            {% include 'dashboard/components/realtime-hourly-energy-produced.html' %}
             {% include "dashboard/components/line-chart.html" %}
             {% include "dashboard/components/compare-7days-chart.html" %}
         </div>
@@ -93,50 +94,172 @@
                 </div>
                 <div style="height:3px;width:40px;background:#e67e22;margin-left:1.5rem;margin-bottom:1rem;border-radius:2px;"></div>
                 <div class="card-body text-center p-4">
-                    <div class="d-flex flex-row align-items-center justify-content-center gap-3 mb-2">
-                        <div>
-                            <div class="display-4 fw-bold" style="color:#e67e22;">{{ today_predicted_energy|default:'90' }} kWh</div>
-                            <div class="text-muted">Predicted energy produced for today</div>
+                  <div class="container-fluid">
+                    <div class="row align-items-center mb-2">
+                      <div class="col-6 text-end">
+                        <div class="display-4 fw-bold" style="color:#e67e22;">{{ today_predicted_energy|default:'90' }} kWh</div>
+                        <div class="text-muted">Predicted energy produced for Today</div>
+                      </div>
+                     <div class="col-6 text-start">
+                        <span class="d-inline-flex align-items-center gap-2" style="font-size:1.1rem;">
+                          {% if weather.forecast|lower == 'sunny' %}
+                            <i class="mdi mdi-weather-sunny" style="font-size:2rem;color:#f7b731;"></i>
+                          {% elif weather.forecast|lower == 'cloudy' %}
+                            <i class="mdi mdi-weather-cloudy" style="font-size:2rem;color:#95a5a6;"></i>
+                          {% elif weather.forecast|lower == 'rain' or weather.forecast|lower == 'rainy' %}
+                            <i class="mdi mdi-weather-rainy" style="font-size:2rem;color:#3498db;"></i>
+                          {% elif weather.forecast|lower == 'storm' %}
+                            <i class="mdi mdi-weather-lightning" style="font-size:2rem;color:#e17055;"></i>
+                          {% elif weather.forecast|lower == 'snow' %}
+                            <i class="mdi mdi-weather-snowy" style="font-size:2rem;color:#b2bec3;"></i>
+                          {% else %}
+                            <i class="mdi mdi-weather-partly-cloudy" style="font-size:2rem;color:#f1c40f;"></i>
+                          {% endif %}
+                          <span class="fw-bold">{{ weather.temperature }}°C</span>
+                          <span class="text-muted" style="font-size:1rem;">{{ weather.forecast }}</span>
+                        </span>
+                        <div class="d-flex gap-2 mt-1" style="font-size:0.95rem;">
+                          <span title="Humidity"><i class="mdi mdi-water-percent" style="color:#3498db;"></i> {{ weather.humidity }}%</span>
+                          <span title="Wind"><i class="mdi mdi-weather-windy" style="color:#636e72;"></i> {{ weather.wind_speed }} m/s</span>
+                          <span title="Irradiance"><i class="mdi mdi-white-balance-sunny" style="color:#f6e58d;"></i> {{ weather.irradiance }} W/m²</span>
                         </div>
-                        <div class="vr mx-2" style="height:60px;"></div>
-                        <div class="d-flex flex-column align-items-center">
-                            {% if weather.forecast|lower == 'sunny' %}
-                                <i class="mdi mdi-weather-sunny" style="font-size:2rem;color:#f7b731;"></i>
-                            {% elif weather.forecast|lower == 'cloudy' %}
-                                <i class="mdi mdi-weather-cloudy" style="font-size:2rem;color:#95a5a6;"></i>
-                            {% elif weather.forecast|lower == 'rain' or weather.forecast|lower == 'rainy' %}
-                                <i class="mdi mdi-weather-rainy" style="font-size:2rem;color:#3498db;"></i>
-                            {% elif weather.forecast|lower == 'storm' %}
-                                <i class="mdi mdi-weather-lightning" style="font-size:2rem;color:#e17055;"></i>
-                            {% elif weather.forecast|lower == 'snow' %}
-                                <i class="mdi mdi-weather-snowy" style="font-size:2rem;color:#b2bec3;"></i>
-                            {% else %}
-                                <i class="mdi mdi-weather-partly-cloudy" style="font-size:2rem;color:#f1c40f;"></i>
-                            {% endif %}
-                            <span class="fw-bold" style="font-size:1.1rem;">{{ weather.temperature }}°C</span>
-                            <span class="text-muted" style="font-size:0.95rem;">{{ weather.forecast }}</span>
-                            <div class="d-flex gap-2 mt-1" style="font-size:0.95rem;">
-                                <span title="Humidity"><i class="mdi mdi-water-percent" style="color:#3498db;"></i> {{ weather.humidity }}%</span>
-                                <span title="Wind"><i class="mdi mdi-weather-windy" style="color:#636e72;"></i> {{ weather.wind_speed }} m/s</span>
-                                <span title="Irradiance"><i class="mdi mdi-white-balance-sunny" style="color:#f6e58d;"></i> {{ weather.irradiance }} W/m²</span>
-                            </div>
-                        </div>
+                      </div>
                     </div>
-                    {% if today_predicted_energy|default:0 < 60 %}
-                        <div class="alert alert-warning mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
-                            <i class="mdi mdi-alert-circle-outline"></i> Alert: Predicted energy is unusually <b>low</b> today!
+                    <hr style="border: none; border-top: 1.5px solid #dbdbdbff; width: 90%; margin: 0.5rem auto;"> 
+                    <div class="row align-items-center">
+                      <div class="col-6 text-end">
+                        <div class="fw-bold" style="color:#e67e22;font-size:1.2rem;">
+                          <i class="mdi mdi-timer-sand"></i> Next hour prediction:
                         </div>
-                        <div class="alert alert-info mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
-                            <i class="mdi mdi-lightbulb-on-outline"></i> Recommendation: Reduce non-essential consumption and prioritize critical loads.
+                        <div class="display-4 fw-bold d-inline-block" style="color:#e67e22;">{{ next_hour_predicted_energy|default:'30' }}</div>
+                        <span class="fw-bold" style="color:#e67e22;">kWh</span>
+                        <div class="text-muted">Predicted energy produced for <span id="next-hour-label"></span></div>
+                      </div>
+                      <div class="col-6 text-start">
+                        <span class="d-inline-flex align-items-center gap-2" style="font-size:1.1rem;">
+                          {% if weather.forecast|lower == 'sunny' %}
+                            <i class="mdi mdi-weather-sunny" style="font-size:2rem;color:#f7b731;"></i>
+                          {% elif weather.forecast|lower == 'cloudy' %}
+                            <i class="mdi mdi-weather-cloudy" style="font-size:2rem;color:#95a5a6;"></i>
+                          {% elif weather.forecast|lower == 'rain' or weather.forecast|lower == 'rainy' %}
+                            <i class="mdi mdi-weather-rainy" style="font-size:2rem;color:#3498db;"></i>
+                          {% elif weather.forecast|lower == 'storm' %}
+                            <i class="mdi mdi-weather-lightning" style="font-size:2rem;color:#e17055;"></i>
+                          {% elif weather.forecast|lower == 'snow' %}
+                            <i class="mdi mdi-weather-snowy" style="font-size:2rem;color:#b2bec3;"></i>
+                          {% else %}
+                            <i class="mdi mdi-weather-partly-cloudy" style="font-size:2rem;color:#f1c40f;"></i>
+                          {% endif %}
+                          <span class="fw-bold">{{ weather.temperature }}°C</span>
+                          <span class="text-muted" style="font-size:1rem;">{{ weather.forecast }}</span>
+                        </span>
+                        <div class="d-flex gap-2 mt-1" style="font-size:0.95rem;">
+                          <span title="Humidity"><i class="mdi mdi-water-percent" style="color:#3498db;"></i> {{ weather.humidity }}%</span>
+                          <span title="Wind"><i class="mdi mdi-weather-windy" style="color:#636e72;"></i> {{ weather.wind_speed }} m/s</span>
+                          <span title="Irradiance"><i class="mdi mdi-white-balance-sunny" style="color:#f6e58d;"></i> {{ weather.irradiance }} W/m²</span>
                         </div>
-                    {% elif today_predicted_energy|default:90 > 130 %}
-                        <div class="alert alert-danger mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
-                            <i class="mdi mdi-alert"></i> Alert: Predicted energy is unusually <b>high</b> today!
-                        </div>
-                        <div class="alert alert-success mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
-                            <i class="mdi mdi-lightbulb-on-outline"></i> Recommendation: You can schedule high-consumption activities today.
-                        </div>
-                    {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                  <script>
+                    // Set the next hour label dynamically
+                    (function() {
+                      const now = new Date();
+                      let nextHour = now.getHours() + 1;
+                      if (nextHour === 24) nextHour = 0;
+                      const label = (nextHour < 10 ? '0' : '') + nextHour + ':00';
+                      const el = document.getElementById('next-hour-label');
+                      if (el) el.textContent = label;
+                    })();
+                  </script>
+                </div>
+                <div class="px-3 pb-3">
+                {% if today_predicted_energy|default:0 < 60 %}
+                  <div class="alert alert-warning mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
+                    <i class="mdi mdi-alert-circle-outline"></i> Alert: Predicted energy is unusually <b>low</b> today!
+                  </div>
+                  <div class="alert alert-info mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
+                    <i class="mdi mdi-lightbulb-on-outline"></i> Recommendation: Reduce non-essential consumption and prioritize critical loads.
+                  </div>
+                {% elif today_predicted_energy|default:90 > 130 %}
+                  <div class="alert alert-danger mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
+                    <i class="mdi mdi-alert"></i> Alert: Predicted energy is unusually <b>high</b> today!
+                  </div>
+                  <div class="alert alert-success mt-2 mb-0 py-2 px-3" style="font-size:0.98rem;">
+                    <i class="mdi mdi-lightbulb-on-outline"></i> Recommendation: You can schedule high-consumption activities today.
+                  </div>
+                {% endif %}
+        </div>
+      </div>
+            <!-- Actionable Insights/Recommendations for 7-Day Prediction -->
+            <div class="card mb-4 flex-fill d-flex flex-column">
+                <div class="d-flex align-items-center gap-2 px-3 pt-3" title="Actionable insights and recommendations based on 7-day prediction.">
+                <i class="mdi mdi-lightbulb-on-outline" style="font-size:1.4rem;color:#e67e22;"></i>
+                <span class="fw-bold" style="font-size:1.1rem;">Actionable Insights & Recommendations</span>
+                </div>
+                <div style="height:3px;width:40px;background:#e67e22;margin-left:1.5rem;margin-bottom:1rem;border-radius:2px;"></div>
+                <div class="card-body p-3">
+                {# For best day, please calculate in the Django view and pass as 'best_day' #}
+                {% if best_day %}
+                  <div class="alert alert-success py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size:1.05rem; border-left: 6px solid #27ae60; box-shadow:0 2px 8px #eafaf1;">
+                    <i class="mdi mdi-calendar-star" style="font-size:1.5rem;color:#27ae60;"></i>
+                    <div>
+                      <span class="badge bg-success me-2" style="font-size:0.98rem;vertical-align:middle;">Best Day</span>
+                      <b>{{ best_day.date|date:'l' }}</b> &mdash; <b style="color:#27ae60;">{{ best_day.predicted_energy }} kWh</b>
+                      <span class="ms-2 text-capitalize" style="font-size:1.02rem;">
+                        {% if best_day.forecast|lower == 'sunny' %}
+                          <i class="mdi mdi-weather-sunny" style="color:#f7b731;"></i>
+                        {% elif best_day.forecast|lower == 'cloudy' %}
+                          <i class="mdi mdi-weather-cloudy" style="color:#95a5a6;"></i>
+                        {% elif best_day.forecast|lower == 'rain' or best_day.forecast|lower == 'rainy' %}
+                          <i class="mdi mdi-weather-rainy" style="color:#3498db;"></i>
+                        {% elif best_day.forecast|lower == 'storm' %}
+                          <i class="mdi mdi-weather-lightning" style="color:#e17055;"></i>
+                        {% elif best_day.forecast|lower == 'snow' %}
+                          <i class="mdi mdi-weather-snowy" style="color:#b2bec3;"></i>
+                        {% else %}
+                          <i class="mdi mdi-weather-partly-cloudy" style="color:#f1c40f;"></i>
+                        {% endif %}
+                        {{ best_day.forecast }}
+                      </span>
+                    </div>
+                  </div>
+                {% endif %}
+                <div class="list-group list-group-flush mb-0">
+                  {% for day in weather_forecast_7days %}
+                    <div class="list-group-item d-flex align-items-center justify-content-between py-2 px-2" style="font-size:1.01rem; border-left: 4px solid {% if day.forecast|lower == 'sunny' and day.predicted_energy > 100 %}#27ae60{% elif day.forecast|lower == 'rain' or day.forecast|lower == 'rainy' %}#f7b731{% else %}#e67e22{% endif %};">
+                      <div class="d-flex align-items-center gap-2">
+                        <b>{{ day.date|date:'l' }}</b>
+                        <span class="badge bg-light text-dark border" style="font-size:0.97rem;">{{ day.predicted_energy }} kWh</span>
+                        <span class="text-capitalize">
+                          {% if day.forecast|lower == 'sunny' %}
+                            <i class="mdi mdi-weather-sunny" style="color:#f7b731;"></i>
+                          {% elif day.forecast|lower == 'cloudy' %}
+                            <i class="mdi mdi-weather-cloudy" style="color:#95a5a6;"></i>
+                          {% elif day.forecast|lower == 'rain' or day.forecast|lower == 'rainy' %}
+                            <i class="mdi mdi-weather-rainy" style="color:#3498db;"></i>
+                          {% elif day.forecast|lower == 'storm' %}
+                            <i class="mdi mdi-weather-lightning" style="color:#e17055;"></i>
+                          {% elif day.forecast|lower == 'snow' %}
+                            <i class="mdi mdi-weather-snowy" style="color:#b2bec3;"></i>
+                          {% else %}
+                            <i class="mdi mdi-weather-partly-cloudy" style="color:#f1c40f;"></i>
+                          {% endif %}
+                          {{ day.forecast }}
+                        </span>
+                      </div>
+                      <div>
+                        {% if day.forecast|lower == 'sunny' and day.predicted_energy > 100 %}
+                          <span class="badge bg-success"><i class="mdi mdi-flash"></i> High Usage</span>
+                        {% elif day.forecast|lower == 'rain' or day.forecast|lower == 'rainy' %}
+                          <span class="badge bg-warning text-dark"><i class="mdi mdi-alert"></i> Reduce Usage</span>
+                        {% else %}
+                          <span class="badge bg-secondary"><i class="mdi mdi-information-outline"></i> Normal</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
                 </div>
             </div>
             <!-- 7-Day Weather Forecast Card -->
@@ -172,6 +295,7 @@
                     </div>
                 </div>
             </div>
+
             <div class="card mb-4 flex-fill d-flex flex-column">
                 <div class="d-flex align-items-center gap-2 px-3 pt-3" title="Shows the accuracy of the prediction model for the last 7 days.">
                     <i class="mdi mdi-target" style="font-size:1.4rem;color:#8e44ad;"></i>
@@ -221,6 +345,7 @@
                     </script>
                 </div>
             </div>
+            
         </div>
     </div>
     <div class="row">
